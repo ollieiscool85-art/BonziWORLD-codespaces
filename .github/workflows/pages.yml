@@ -28,6 +28,21 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Remove deployed description metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for page in Path("build/www").rglob("*.html"):
+              text = page.read_text()
+              lines = [
+                  line for line in text.splitlines()
+                  if 'property="og:description"' not
+                  in line and 'name="description"' not in line
+              ]
+              page.write_text("\n".join(lines) + "\n")
+          PY
+
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
